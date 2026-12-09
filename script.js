@@ -150,6 +150,511 @@ button.addEventListener("click", () => {
     }
 ];
 
+const courseVideoSources = {
+    HTML: {
+        id: "HcOc7P5BMi4",
+        title: "HTML Tutorial for Beginners | Complete HTML with Notes & Code"
+    },
+    CSS: {
+        id: "ESnrn1kAD4E",
+        title: "CSS Tutorial for Beginners | Complete CSS with Project, Notes & Code"
+    },
+    JavaScript: {
+        id: "VlPiVmYuoqw",
+        title: "JavaScript Tutorial (2024) for Beginners to Pro"
+    }
+};
+
+function createAdditionalLecture(course, id, title, summary, takeaways, example, level = "Beginner") {
+    const video = courseVideoSources[course];
+
+    return {
+        id,
+        course,
+        videoId: video.id,
+        videoTitle: video.title,
+        videoUrl: "https://www.youtube.com/watch?v=" + video.id,
+        title,
+        duration: "8 min",
+        level,
+        summary,
+        takeaways,
+        example
+    };
+}
+
+lectureCatalog.push(
+    createAdditionalLecture(
+        "HTML", "html-head-meta", "Page titles and metadata",
+        "Describe a page in the browser tab and give it a useful search summary.",
+        ["Put the title inside head.", "Use a short description meta tag.", "Keep character encoding near the top of the document."],
+        `<head>
+  <meta charset="UTF-8">
+  <meta name="description" content="A beginner guide to HTML">
+  <title>My learning page</title>
+</head>`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-text-emphasis", "Readable text and emphasis",
+        "Use paragraphs and meaningful emphasis instead of styling text with spaces.",
+        ["Use p for a paragraph.", "Use strong for importance and em for emphasis.", "Keep headings in a logical hierarchy."],
+        `<article>
+  <h2>Study tip</h2>
+  <p><strong>Practice daily</strong> and <em>take short breaks</em>.</p>
+</article>`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-links-nav", "Links and page navigation",
+        "Connect pages with links and make navigation labels clear.",
+        ["Use a for a hyperlink.", "Use descriptive link text.", "Use a fragment id for links within a page."],
+        `<nav aria-label="Main navigation">
+  <a href="#projects">Projects</a>
+</nav>
+<section id="projects">
+  <h2>Projects</h2>
+</section>`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-images-alt", "Images and alternative text",
+        "Add images with meaningful alternative text so their purpose is available to everyone.",
+        ["Use alt to describe informative images.", "Use an empty alt for purely decorative images.", "Set width and height to reduce layout shifts."],
+        `<img
+  src="study-desk.jpg"
+  alt="Notebook and laptop on a study desk"
+  width="640"
+  height="400"
+>`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-lists", "Organize ideas with lists",
+        "Choose ordered or unordered lists to make information easier to scan.",
+        ["Use ul when order does not matter.", "Use ol for steps that must stay in order.", "Each list item belongs inside li."],
+        `<ol>
+  <li>Write the page structure.</li>
+  <li>Add the content.</li>
+  <li>Check it in a browser.</li>
+</ol>`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-tables", "Show structured data in tables",
+        "Use table markup for data that naturally has rows and columns.",
+        ["Use th for a header cell.", "Add a caption to describe the table.", "Do not use tables to lay out a page."],
+        `<table>
+  <caption>Weekly study plan</caption>
+  <tr><th scope="col">Day</th><th scope="col">Topic</th></tr>
+  <tr><td>Monday</td><td>HTML</td></tr>
+</table>`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-form-controls", "Form controls and labels",
+        "Collect information with input controls that match the type of answer.",
+        ["Connect each label to an input id.", "Use email for email addresses.", "Give controls a name so submitted data has a key."],
+        `<label for="studentEmail">Email</label>
+<input id="studentEmail" name="email" type="email">
+<label for="studyHours">Study hours</label>
+<input id="studyHours" name="hours" type="number" min="0">`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-form-validation", "Built-in form validation",
+        "Use browser validation to catch missing or incorrectly formatted values.",
+        ["required prevents empty submission.", "Use min and max for numeric ranges.", "Pair validation with clear instructions."],
+        `<form>
+  <label for="username">Username</label>
+  <input id="username" name="username" required minlength="3">
+  <button type="submit">Continue</button>
+</form>`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-details-summary", "Expandable details",
+        "Use native disclosure elements for optional information without custom JavaScript.",
+        ["details creates a disclosure widget.", "summary is the visible label.", "Keep the summary text clear about what opens."],
+        `<details>
+  <summary>What should I practice?</summary>
+  <p>Build a small page and test it with a keyboard.</p>
+</details>`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-media", "Audio and video elements",
+        "Add media with native controls and provide accessible supporting text.",
+        ["Add controls so visitors can start and pause media.", "Use a captions track for video.", "Prefer compressed media files."],
+        `<video controls width="640">
+  <source src="lesson.mp4" type="video/mp4">
+  <track src="captions.vtt" kind="captions" srclang="en" label="English">
+  Your browser does not support video.
+</video>`,
+        "Intermediate"
+    ),
+    createAdditionalLecture(
+        "HTML", "html-data-attributes", "Custom data attributes",
+        "Attach small pieces of page-specific data to an element with data attributes.",
+        ["Custom attributes begin with data-.", "Keep values useful to the page, not secret.", "JavaScript can read them through dataset."],
+        `<button data-topic="html" data-level="beginner">
+  Open HTML lessons
+</button>`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-accessibility", "Keyboard-friendly HTML",
+        "Make interactive content usable without a mouse by choosing native controls.",
+        ["Buttons and links work with a keyboard by default.", "Keep a visible focus indicator.", "Use a button for actions and a link for navigation."],
+        `<a href="#notes">Go to notes</a>
+<button type="button">Save lesson</button>
+<section id="notes"><h2>Notes</h2></section>`
+    ),
+    createAdditionalLecture(
+        "HTML", "html-responsive-viewport", "Set up a responsive page",
+        "Tell mobile browsers to size the page to the device width.",
+        ["Include the viewport meta tag.", "Avoid fixed-width page layouts.", "Check the page at narrow widths."],
+        `<meta name="viewport" content="width=device-width, initial-scale=1">
+<main>
+  <h1>Learning on any screen</h1>
+  <p>This page can adapt to a phone or laptop.</p>
+</main>`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-specificity", "Selectors and specificity",
+        "Target elements precisely and understand which matching rule wins.",
+        ["A class selector is reusable.", "More specific selectors can override general ones.", "Avoid adding ids only to increase specificity."],
+        `.notice { color: #334155; }
+.notice--success { color: #166534; }`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-typography", "Readable typography",
+        "Choose a comfortable font size and line height for long reading.",
+        ["Use a sensible font stack.", "Line height improves paragraph readability.", "Keep line length comfortable."],
+        `body {
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+h1 { line-height: 1.15; }`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-colors-variables", "Color and reusable variables",
+        "Define a small color palette once and reuse it across the interface.",
+        ["Custom properties begin with --.", "Read a variable with var().", "Check text and background contrast."],
+        `:root {
+  --brand: #1d4ed8;
+  --text: #172554;
+}
+a { color: var(--brand); }
+body { color: var(--text); }`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-spacing-scale", "Consistent spacing",
+        "Use a small spacing scale to make layouts feel intentional.",
+        ["Padding is inside an element.", "Margin separates neighboring elements.", "Use gap for spacing between flex or grid items."],
+        `.lesson-list {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-grid", "Build a grid of cards",
+        "Use CSS Grid to create columns that adapt to the available space.",
+        ["display: grid creates a grid formatting context.", "minmax sets a flexible column range.", "auto-fit fills the row with available columns."],
+        `.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-media-queries", "Responsive breakpoints",
+        "Adjust a layout when the available screen width changes.",
+        ["Start with a layout that works on small screens.", "Use min-width when enhancing wider screens.", "Breakpoints should follow the content."],
+        `.course-layout { display: grid; gap: 1rem; }
+@media (min-width: 700px) {
+  .course-layout { grid-template-columns: 2fr 1fr; }
+}`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-position", "Positioning elements",
+        "Position badges and overlays relative to a meaningful container.",
+        ["A positioned ancestor can anchor an absolute child.", "Fixed elements are positioned relative to the viewport.", "Use normal flow for most page content."],
+        `.card { position: relative; }
+.card-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+}`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-pseudo-classes", "Interactive states",
+        "Give links and buttons clear hover, focus, and disabled states.",
+        ["Use :hover for pointer feedback.", "Use :focus-visible for keyboard focus.", "Keep disabled controls visually distinct."],
+        `.action:hover { background: #1e40af; }
+.action:focus-visible { outline: 3px solid #f59e0b; }
+.action:disabled { opacity: 0.55; }`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-responsive-images", "Responsive images",
+        "Prevent images from overflowing their containers on smaller screens.",
+        ["Set max-width to 100%.", "height: auto preserves the aspect ratio.", "Use object-fit when an image needs a fixed frame."],
+        `.article-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-form-styles", "Style accessible form controls",
+        "Make form controls easy to identify and comfortable to use.",
+        ["Labels should remain visible.", "Use full-width controls when helpful.", "Never remove focus styling without an accessible replacement."],
+        `input, select, textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #94a3b8;
+  border-radius: 0.5rem;
+}`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-transitions", "Smooth state transitions",
+        "Add a subtle transition to a state change without slowing down interaction.",
+        ["Transition only properties that need animation.", "Keep durations short.", "Respect reduced-motion preferences."],
+        `.lesson-card {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.lesson-card:hover { transform: translateY(-3px); }`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-borders-shadows", "Borders and depth",
+        "Use borders and shadows to separate surfaces without adding visual clutter.",
+        ["Use a light border to define edges.", "Keep shadows subtle.", "Maintain contrast in dark and light themes."],
+        `.panel {
+  border: 1px solid #dbeafe;
+  border-radius: 1rem;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
+}`
+    ),
+    createAdditionalLecture(
+        "CSS", "css-motion", "Animations with reduced motion",
+        "Animate a small visual cue while honoring a visitor's motion preference.",
+        ["Use keyframes for repeated animation.", "Avoid motion that blocks reading.", "Disable nonessential motion when reduced motion is requested."],
+        `@keyframes arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice { animation: none; }
+}`,
+        "Intermediate"
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-types-operators", "Values and operators",
+        "Combine numbers and compare values to make simple decisions.",
+        ["Numbers support arithmetic operators.", "=== compares without type coercion.", "Use descriptive variable names."],
+        `const completed = 8;
+const total = 10;
+const progress = completed / total;
+console.log(progress === 0.8);`
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-conditionals", "Choose a path with conditionals",
+        "Run different code depending on a learner's progress.",
+        ["if runs when its condition is true.", "else handles the alternative path.", "Use === for strict comparisons."],
+        `const score = 82;
+if (score >= 80) {
+  console.log("Great progress!");
+} else {
+  console.log("Keep practicing.");
+}`
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-loops", "Repeat work with a loop",
+        "Use a loop to process each item instead of writing repeated statements.",
+        ["A for loop is useful when you know the repeat count.", "Update the counter to avoid an endless loop.", "Use const for values that do not change."],
+        `const topics = ["HTML", "CSS", "JavaScript"];
+for (let index = 0; index < topics.length; index += 1) {
+  console.log(topics[index]);
+}`
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-functions", "Create reusable functions",
+        "Wrap a clear task in a function and pass the values it needs.",
+        ["Parameters are the function inputs.", "Return a value when the caller needs a result.", "Keep each function focused."],
+        `function getProgress(done, total) {
+  return Math.round((done / total) * 100);
+}
+console.log(getProgress(3, 4));`
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-arrays", "Store ordered values in arrays",
+        "Use an array when one variable needs to hold an ordered collection.",
+        ["Array indexes begin at zero.", "length gives the number of items.", "push adds an item at the end."],
+        `const lessons = ["Structure", "Styles"];
+lessons.push("Interactions");
+console.log(lessons[0], lessons.length);`
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-objects", "Group related data in objects",
+        "Represent one learner with named properties that describe the same entity.",
+        ["Objects use key-value pairs.", "Read a property with dot notation.", "Use clear property names."],
+        `const learner = {
+  name: "Sam",
+  completed: 4
+};
+console.log(learner.name);`
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-array-methods", "Transform arrays with map",
+        "Create a new list from an existing one using map.",
+        ["map returns a new array.", "Its callback runs once per item.", "Use filter when selecting only matching items."],
+        `const minutes = [5, 8, 10];
+const labels = minutes.map(time => time + " min");
+console.log(labels);`
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-form-validation", "Validate a form in the browser",
+        "Check form input and show a useful message before saving.",
+        ["Trim whitespace before checking text.", "Show feedback near the field.", "Use native HTML validation as a first layer."],
+        `const name = document.querySelector("#name").value.trim();
+if (name.length < 2) {
+  console.log("Enter at least two characters.");
+}`
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-local-storage", "Remember a study choice",
+        "Save small non-sensitive preferences in the current browser.",
+        ["localStorage stores strings.", "Convert structured data with JSON.", "Do not store passwords or secrets in localStorage."],
+        `const preference = { theme: "dark" };
+localStorage.setItem("studyPreference", JSON.stringify(preference));
+const saved = JSON.parse(localStorage.getItem("studyPreference"));`
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-json", "Read and write JSON data",
+        "Convert between JavaScript values and JSON text.",
+        ["JSON.stringify converts a value to text.", "JSON.parse converts valid JSON text back.", "Catch errors when parsing untrusted input."],
+        `const lesson = { title: "Arrays", done: true };
+const text = JSON.stringify(lesson);
+const restored = JSON.parse(text);
+console.log(restored.title);`
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-fetch", "Request data with fetch",
+        "Fetch data from an API and wait for the response before using it.",
+        ["fetch returns a promise.", "Check response.ok for HTTP errors.", "Parse JSON asynchronously."],
+        `async function loadLesson() {
+  const response = await fetch("/lessons.json");
+  if (!response.ok) throw new Error("Could not load lessons");
+  return response.json();
+}`,
+        "Intermediate"
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-error-handling", "Handle errors clearly",
+        "Use try and catch to recover from an operation that can fail.",
+        ["Put risky work inside try.", "Catch expected errors and show useful feedback.", "Do not hide failures with empty success-shaped values."],
+        `try {
+  const settings = JSON.parse("{");
+  console.log(settings);
+} catch (error) {
+  console.error("Settings could not be read.", error);
+}`,
+        "Intermediate"
+    ),
+    createAdditionalLecture(
+        "JavaScript", "js-sort", "Sort a copy of an array",
+        "Sort numeric data without mutating the original list.",
+        ["sort mutates the array it receives.", "Use a copy when the original order matters.", "Provide a numeric compare function."],
+        `const scores = [42, 87, 63];
+const sortedScores = [...scores].sort((a, b) => a - b);
+console.log(sortedScores);`
+    )
+);
+
+const playlistCatalog = [
+    {
+        id: "html-khan",
+        category: "HTML",
+        title: "Intro to HTML/CSS: Making webpages",
+        creator: "Khan Academy",
+        count: 31,
+        playlistId: "PLSQl0a2vh4HCBmRZHT4JoGFFFRHDqnp2j",
+        description: "A 31-video introduction covering HTML structure, links, images, tables, and foundational CSS."
+    },
+    {
+        id: "css-basics",
+        category: "CSS",
+        title: "CSS Tutorials",
+        creator: "The Bad Tutorials",
+        count: 35,
+        playlistId: "PL_RGaFnxSHWqMH9a9DY8LFKrJ5NJCFHHe",
+        description: "A sequential CSS series covering selectors, colors, layout, and page components."
+    },
+    {
+        id: "javascript-codewithharry",
+        category: "JavaScript",
+        title: "JavaScript Full Course in Hindi",
+        creator: "Public playlist",
+        count: 31,
+        playlistId: "PL_uGtCCt8QcLu0XNK5pa38Wur_hVycKeq",
+        description: "A multi-part beginner course covering JavaScript fundamentals, DOM, asynchronous code, and projects."
+    },
+    {
+        id: "apna-web",
+        category: "Web Development",
+        title: "HTML, CSS, JavaScript, Project, Git & GitHub",
+        creator: "Apna College",
+        count: 18,
+        playlistId: "PLfqMhTWNBTe0PY9xunOzsP5kmYIz2Hu7i",
+        description: "Official Apna College web-development lessons and beginner projects."
+    },
+    {
+        id: "codewithharry-web",
+        category: "Web Development",
+        title: "Web Development Tutorials for Beginners in Hindi",
+        creator: "CodeWithHarry",
+        count: 103,
+        playlistId: "PLu0W_9lII9agiCUZYRsvtGTXdxkzPyItg",
+        description: "A long-form course that progresses through HTML, CSS, JavaScript, and web projects."
+    },
+    {
+        id: "freecodecamp-web",
+        category: "Web Development",
+        title: "Front End Web Development",
+        creator: "freeCodeCamp.org",
+        count: 7,
+        playlistId: "PLWKjhJtqVAblKO_wHAvlpZwAYvYPbHKOp",
+        description: "A compact set of front-end courses and project tutorials from freeCodeCamp.org."
+    },
+    {
+        id: "tech-with-tim",
+        category: "Python",
+        title: "Python Programming Tutorials",
+        creator: "Tech With Tim",
+        count: 20,
+        playlistId: "PLzMcBGfZo4-mFu00qxl0a67RhjjZj3jXm",
+        description: "Tech With Tim's beginner Python course, with core programming topics and practice."
+    },
+    {
+        id: "tech-burner",
+        category: "Tech & Gadgets",
+        title: "Tech Burner latest videos",
+        creator: "Tech Burner · channel uploads",
+        count: null,
+        playlistId: "UUXUJJNoP1QupwsYIWFXmsZg",
+        description: "A separate tech-and-gadgets feed from Tech Burner. This is creator content, not a coding course."
+    }
+];
+
+function getCustomPlaylists() {
+    const storedPlaylists = localStorage.getItem("eduSmartCustomPlaylists");
+
+    if (!storedPlaylists) {
+        return [];
+    }
+
+    const playlists = JSON.parse(storedPlaylists);
+    if (!Array.isArray(playlists)) {
+        throw new Error("Saved playlist data is invalid.");
+    }
+    return playlists;
+}
+
+function getAllPlaylists() {
+    return [...playlistCatalog, ...getCustomPlaylists()];
+}
+
 let activeLectureFilter = "All";
 let activeLectureId = null;
 
@@ -317,6 +822,10 @@ function renderLectures() {
 
         return matchesCourse && searchableText.includes(searchTerm);
     });
+    document.getElementById("lectureCountText").textContent =
+        matchingLectures.length + " of " + lectureCatalog.length + " lessons";
+    document.getElementById("miniLectureTotal").textContent =
+        String(lectureCatalog.length).padStart(2, "0");
 
     grid.textContent = "";
     document.getElementById("lectureEmptyState").hidden =
@@ -365,6 +874,156 @@ function filterLecturesByCourse(courseName, selectedButton) {
     });
 
     renderLectures();
+}
+
+function renderPlaylists() {
+    const grid = document.getElementById("playlistGrid");
+
+    if (!grid) {
+        return;
+    }
+
+    grid.textContent = "";
+    getAllPlaylists().forEach(playlist => {
+        const card = document.createElement("article");
+        const category = document.createElement("span");
+        const title = document.createElement("h3");
+        const creator = document.createElement("p");
+        const description = document.createElement("p");
+        const actions = document.createElement("div");
+        const playButton = document.createElement("button");
+        const youtubeLink = document.createElement("a");
+
+        card.className = "playlist-card";
+        category.className = "playlist-category";
+        category.textContent = playlist.category;
+        title.textContent = playlist.title;
+        creator.className = "playlist-creator";
+        creator.textContent = playlist.count
+            ? playlist.creator + " · " + playlist.count + " videos"
+            : playlist.creator;
+        description.className = "playlist-description";
+        description.textContent = playlist.description;
+        actions.className = "playlist-actions";
+        playButton.type = "button";
+        playButton.textContent = "Play in EduSmart";
+        playButton.addEventListener("click", () => openPlaylist(playlist.id));
+        youtubeLink.href =
+            "https://www.youtube.com/playlist?list=" +
+            encodeURIComponent(playlist.playlistId);
+        youtubeLink.target = "_blank";
+        youtubeLink.rel = "noopener noreferrer";
+        youtubeLink.textContent = "Open on YouTube";
+
+        actions.append(playButton, youtubeLink);
+        card.append(category, title, creator, description, actions);
+        grid.appendChild(card);
+    });
+}
+
+function addCustomPlaylist(event) {
+    event.preventDefault();
+
+    const status = document.getElementById("playlistAddStatus");
+    const title = document.getElementById("playlistName").value.trim();
+    const urlText = document.getElementById("playlistUrl").value.trim();
+    let playlistUrl;
+
+    try {
+        playlistUrl = new URL(urlText);
+    } catch (error) {
+        if (!(error instanceof TypeError)) {
+            throw error;
+        }
+        status.textContent = "Enter a valid YouTube playlist link.";
+        return;
+    }
+
+    const allowedHosts = [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "music.youtube.com",
+        "youtube-nocookie.com"
+    ];
+    const playlistId = playlistUrl.searchParams.get("list");
+    if (
+        !allowedHosts.includes(playlistUrl.hostname.toLowerCase()) ||
+        !["/playlist", "/watch"].includes(playlistUrl.pathname) ||
+        !playlistId ||
+        !/^[A-Za-z0-9_-]+$/.test(playlistId)
+    ) {
+        status.textContent = "Use a YouTube playlist URL that contains a valid list ID.";
+        return;
+    }
+
+    const playlists = getAllPlaylists();
+    if (playlists.some(playlist => playlist.playlistId === playlistId)) {
+        status.textContent = "That playlist is already in your library.";
+        return;
+    }
+
+    const customPlaylists = getCustomPlaylists();
+    customPlaylists.push({
+        id: "custom-" + playlistId,
+        category: "Your playlist",
+        title,
+        creator: "Added in this browser",
+        count: null,
+        playlistId,
+        description: "You added this playlist. Its videos are hosted and managed by YouTube."
+    });
+
+    try {
+        localStorage.setItem(
+            "eduSmartCustomPlaylists",
+            JSON.stringify(customPlaylists)
+        );
+    } catch (error) {
+        if (error instanceof DOMException) {
+            status.textContent = "Browser storage is unavailable or full; this playlist was not saved.";
+            return;
+        }
+        throw error;
+    }
+
+    document.getElementById("playlistAddForm").reset();
+    status.textContent = "Playlist added. It is saved in this browser on this device.";
+    renderPlaylists();
+}
+
+function openPlaylist(playlistId) {
+    const playlist = getAllPlaylists().find(item => item.id === playlistId);
+
+    if (!playlist) {
+        alert("That playlist could not be found.");
+        return;
+    }
+
+    document.getElementById("playlistDialogTitle").textContent = playlist.title;
+    document.getElementById("playlistDialogCreator").textContent =
+        playlist.category + " · " + playlist.creator;
+    document.getElementById("playlistDialogDescription").textContent =
+        playlist.description;
+    const video = document.getElementById("playlistVideo");
+    video.title = playlist.title + " playlist";
+    video.src =
+        "https://www.youtube-nocookie.com/embed/videoseries?list=" +
+        encodeURIComponent(playlist.playlistId) +
+        "&rel=0";
+    document.getElementById("playlistVideoLink").href =
+        "https://www.youtube.com/playlist?list=" +
+        encodeURIComponent(playlist.playlistId);
+    document.getElementById("playlistDialog").showModal();
+}
+
+function closePlaylistDialog() {
+    document.getElementById("playlistDialog").close();
+    stopPlaylistVideo();
+}
+
+function stopPlaylistVideo() {
+    document.getElementById("playlistVideo").src = "about:blank";
 }
 
 function openLecture(lectureId) {
@@ -1221,4 +1880,9 @@ document.getElementById("lectureDialog").addEventListener(
     "close",
     stopLectureVideo
 );
+document.getElementById("playlistDialog").addEventListener(
+    "close",
+    stopPlaylistVideo
+);
 renderLectures();
+renderPlaylists();

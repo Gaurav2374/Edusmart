@@ -340,7 +340,8 @@ section {
 }
 
 .courses > h2,
-.lecture-library h2 {
+.lecture-library h2,
+.playlist-library h2 {
     margin-bottom: 12px;
     font-size: clamp(28px, 3vw, 38px);
 }
@@ -417,7 +418,8 @@ section {
     font-weight: 700;
 }
 
-.lecture-library {
+.lecture-library,
+.playlist-library {
     padding: 52px 7%;
     background: #f8fafc;
 }
@@ -556,6 +558,115 @@ section {
     text-align: center;
 }
 
+.playlist-add-form {
+    margin-bottom: 22px;
+    padding: 18px;
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+    background: white;
+}
+
+.playlist-add-heading {
+    display: block;
+    margin-bottom: 10px;
+    color: #0f172a;
+    font-weight: 800;
+}
+
+.dark-mode .playlist-add-heading {
+    color: #f9fafb;
+}
+
+.playlist-add-fields {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.8fr) minmax(220px, 1.6fr) auto;
+    gap: 10px;
+}
+
+.playlist-add-fields input,
+.playlist-add-fields button {
+    width: 100%;
+    margin: 0;
+}
+
+.playlist-add-status {
+    margin: 9px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.playlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+    gap: 18px;
+}
+
+.playlist-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 285px;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.playlist-card:hover {
+    transform: translateY(-4px);
+    border-color: #93c5fd;
+    box-shadow: 0 16px 32px rgba(37, 99, 235, 0.12);
+}
+
+.playlist-category {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #ede9fe;
+    color: #6d28d9;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.playlist-card h3 {
+    margin: 12px 0 6px;
+    color: #0f172a;
+    font-size: 18px;
+}
+
+.playlist-creator {
+    margin-bottom: 12px;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.playlist-description {
+    flex: 1;
+    margin-bottom: 18px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.playlist-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.playlist-actions button {
+    margin: 0;
+}
+
+.playlist-actions a {
+    color: #1d4ed8;
+    font-size: 13px;
+    font-weight: 700;
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -568,7 +679,8 @@ section {
     border: 0;
 }
 
-.lecture-dialog {
+.lecture-dialog,
+.playlist-dialog {
     width: min(680px, calc(100vw - 28px));
     max-height: min(88vh, 850px);
     margin: auto;
@@ -581,7 +693,8 @@ section {
     box-shadow: 0 30px 90px rgba(15, 23, 42, 0.35);
 }
 
-.lecture-dialog::backdrop {
+.lecture-dialog::backdrop,
+.playlist-dialog::backdrop {
     background: rgba(15, 23, 42, 0.7);
     backdrop-filter: blur(5px);
 }
@@ -818,7 +931,10 @@ footer {
 .dark-mode .course,
 .dark-mode .course-card,
 .dark-mode .lecture-card,
-.dark-mode .lecture-dialog {
+.dark-mode .lecture-dialog,
+.dark-mode .playlist-card,
+.dark-mode .playlist-add-form,
+.dark-mode .playlist-dialog {
     background: #1e293b;
     color: #f9fafb;
 }
@@ -866,6 +982,10 @@ footer {
     .lecture-controls {
         align-items: stretch;
         flex-direction: column;
+    }
+
+    .playlist-add-fields {
+        grid-template-columns: 1fr;
     }
 
     .lecture-controls input {

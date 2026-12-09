@@ -17,6 +17,7 @@
             <a href="#home">Home</a>
             <a href="#courses">Courses</a>
             <a href="#lectures">Lectures</a>
+            <a href="#playlists">Playlists</a>
             <a href="#about">About</a>
         </nav>
     </header>
@@ -25,13 +26,13 @@
         <div class="hero-copy">
             <p class="eyebrow">YOUR NEXT SKILL STARTS HERE</p>
             <h2>Learn by building.<br>Grow every day.</h2>
-            <p>Friendly, bite-sized lessons in HTML, CSS, and JavaScript. Learn a concept, try the example, and track your progress.</p>
+            <p>Build your skills with 45 bite-sized HTML, CSS, and JavaScript lessons, practical study notes, and video playlists from multiple creators.</p>
             <div class="hero-actions">
                 <a class="button-link primary-link" href="#lectures">Explore lectures</a>
                 <a class="button-link secondary-link" href="#courses">Browse courses</a>
             </div>
             <div class="hero-stats" aria-label="Learning library stats">
-                <div><strong>06</strong><span>mini lectures</span></div>
+                <div><strong id="miniLectureTotal">45</strong><span>mini lectures</span></div>
                 <div><strong>03</strong><span>learning paths</span></div>
                 <div><strong>100%</strong><span>learn at your pace</span></div>
             </div>
@@ -58,7 +59,7 @@
                 <span class="course-icon html-icon" aria-hidden="true">&lt;/&gt;</span>
                 <h3>HTML</h3>
                 <p>Learn Website Development.</p>
-                <span class="course-meta">2 beginner lectures · Structure</span>
+                <span class="course-meta">15 lessons · Structure</span>
                 <button onclick="enroll('HTML')">Enroll Now</button>
             </div>
 
@@ -66,7 +67,7 @@
                 <span class="course-icon css-icon" aria-hidden="true">✦</span>
                 <h3>CSS</h3>
                 <p>Learn Website Designing.</p>
-                <span class="course-meta">2 beginner lectures · Design</span>
+                <span class="course-meta">15 lessons · Design</span>
                 <button onclick="enroll('CSS')">Enroll Now</button>
             </div>
 
@@ -74,7 +75,7 @@
                 <span class="course-icon js-icon" aria-hidden="true">JS</span>
                 <h3>JavaScript</h3>
                 <p>Learn Web Programming.</p>
-                <span class="course-meta">2 beginner lectures · Interactivity</span>
+                <span class="course-meta">15 lessons · Interactivity</span>
                 <button onclick="enroll('JavaScript')">Enroll Now</button>
             </div>
 
@@ -84,11 +85,11 @@
     <section class="lecture-library" id="lectures" aria-labelledby="lecturesHeading">
         <div class="section-heading">
             <div>
-                <p class="eyebrow">FRESH FROM THE CLASSROOM</p>
-                <h2 id="lecturesHeading">Interactive mini lectures</h2>
-                <p>Short original lessons with examples you can read, copy, and complete.</p>
+                <p class="eyebrow">YOUR STUDY LIBRARY</p>
+                <h2 id="lecturesHeading">Interactive mini lessons</h2>
+                <p>15 distinct lessons per topic, with study notes, takeaways, and code you can copy and try.</p>
             </div>
-            <span class="lecture-count"><span class="online-dot"></span> 6 lessons ready</span>
+            <span id="lectureCount" class="lecture-count"><span class="online-dot"></span><span id="lectureCountText">45 lessons ready</span></span>
         </div>
 
         <div class="lecture-controls">
@@ -104,6 +105,31 @@
 
         <div id="lectureGrid" class="lecture-grid"></div>
         <p id="lectureEmptyState" class="lecture-empty-state" hidden>No lectures match that search. Try another topic.</p>
+    </section>
+
+    <section class="playlist-library" id="playlists" aria-labelledby="playlistsHeading">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">LEARN FROM MORE CREATORS</p>
+                <h2 id="playlistsHeading">Video playlists & study material</h2>
+                <p>Open a playlist here, or jump to YouTube. Lesson cards include their own notes and practice code.</p>
+            </div>
+            <span class="lecture-count"><span class="online-dot"></span> More than 30 videos in each web playlist</span>
+        </div>
+        <form id="playlistAddForm" class="playlist-add-form" onsubmit="addCustomPlaylist(event)">
+            <p class="playlist-add-heading">Add another YouTube playlist</p>
+            <div class="playlist-add-fields">
+                <label class="visually-hidden" for="playlistName">Playlist name</label>
+                <input id="playlistName" type="text" maxlength="80" placeholder="Playlist name" required>
+                <label class="visually-hidden" for="playlistUrl">YouTube playlist URL</label>
+                <input id="playlistUrl" type="url" placeholder="https://www.youtube.com/playlist?list=..." required>
+                <button type="submit">Add playlist</button>
+            </div>
+            <p id="playlistAddStatus" class="playlist-add-status" aria-live="polite">
+                Your added playlists are saved in this browser on this device.
+            </p>
+        </form>
+        <div id="playlistGrid" class="playlist-grid"></div>
     </section>
 
 <section class="login-section" id="login">
@@ -271,6 +297,32 @@
     <div class="lecture-dialog-actions">
         <button id="completeLectureButton" type="button" onclick="completeCurrentLecture()">Mark lecture complete</button>
         <span id="lectureCompletionMessage" aria-live="polite"></span>
+    </div>
+</dialog>
+
+<dialog id="playlistDialog" class="playlist-dialog" aria-labelledby="playlistDialogTitle">
+    <div class="lecture-dialog-top">
+        <span id="playlistDialogCreator" class="lecture-category"></span>
+        <button class="dialog-close" type="button" aria-label="Close playlist" onclick="closePlaylistDialog()">×</button>
+    </div>
+    <h2 id="playlistDialogTitle"></h2>
+    <p id="playlistDialogDescription" class="lecture-summary"></p>
+    <div class="lecture-video">
+        <div class="lecture-video-frame">
+            <iframe
+                id="playlistVideo"
+                src="about:blank"
+                title="EduSmart learning playlist"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+            ></iframe>
+        </div>
+        <div class="lecture-video-credit">
+            <span>Videos are hosted by YouTube creators</span>
+            <a id="playlistVideoLink" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Open playlist on YouTube</a>
+        </div>
     </div>
 </dialog>
 
