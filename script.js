@@ -632,6 +632,7 @@ const playlistCatalog = [
         title: "Tech Burner latest videos",
         creator: "Tech Burner · channel uploads",
         count: null,
+        channelFeed: true,
         playlistId: "UUXUJJNoP1QupwsYIWFXmsZg",
         description: "A separate tech-and-gadgets feed from Tech Burner. This is creator content, not a coding course."
     }
@@ -662,6 +663,29 @@ function getCompletedLectureIds() {
     return JSON.parse(
         localStorage.getItem("eduSmartCompletedLectures") || "[]"
     );
+}
+
+function getSavedLectureIds() {
+    return JSON.parse(
+        localStorage.getItem("eduSmartSavedLectures") || "[]"
+    );
+}
+
+function toggleSavedLecture(lectureId) {
+    const savedLectureIds = getSavedLectureIds();
+    const savedIndex = savedLectureIds.indexOf(lectureId);
+
+    if (savedIndex >= 0) {
+        savedLectureIds.splice(savedIndex, 1);
+    } else {
+        savedLectureIds.push(lectureId);
+    }
+
+    localStorage.setItem(
+        "eduSmartSavedLectures",
+        JSON.stringify(savedLectureIds)
+    );
+    renderLectures();
 }
 
 function getCourseLectures(courseName) {
@@ -809,10 +833,13 @@ function renderLectures() {
         .value.trim()
         .toLowerCase();
     const completedLectureIds = getCompletedLectureIds();
+    const savedLectureIds = getSavedLectureIds();
     const matchingLectures = lectureCatalog.filter(lecture => {
-        const matchesCourse =
-            activeLectureFilter === "All" ||
-            lecture.course === activeLectureFilter;
+        const isSaved = savedLectureIds.includes(lecture.id);
+        const matchesCourse = activeLectureFilter === "All" ||
+            (activeLectureFilter === "Saved"
+                ? isSaved
+                : lecture.course === activeLectureFilter);
         const searchableText = [
             lecture.course,
             lecture.title,
@@ -828,8 +855,13 @@ function renderLectures() {
         String(lectureCatalog.length).padStart(2, "0");
 
     grid.textContent = "";
-    document.getElementById("lectureEmptyState").hidden =
-        matchingLectures.length > 0;
+    const emptyState = document.getElementById("lectureEmptyState");
+    emptyState.hidden = matchingLectures.length > 0;
+    emptyState.textContent = activeLectureFilter === "Saved"
+        ? savedLectureIds.length === 0
+            ? "No saved lessons yet. Use Save for later on any lesson."
+            : "No saved lessons match that search. Try another topic."
+        : "No lectures match that search. Try another topic.";
 
     matchingLectures.forEach(lecture => {
         const card = document.createElement("article");
@@ -838,7 +870,10 @@ function renderLectures() {
         const title = document.createElement("h3");
         const summary = document.createElement("p");
         const button = document.createElement("button");
+        const saveButton = document.createElement("button");
+        const actions = document.createElement("div");
         const isCompleted = completedLectureIds.includes(lecture.id);
+        const isSaved = savedLectureIds.includes(lecture.id);
 
         card.className = "lecture-card";
         if (isCompleted) {
@@ -854,8 +889,21 @@ function renderLectures() {
         button.type = "button";
         button.textContent = isCompleted ? "Review lecture" : "Start lecture";
         button.addEventListener("click", () => openLecture(lecture.id));
+        saveButton.type = "button";
+        saveButton.className = "lecture-save-button";
+        saveButton.textContent = isSaved ? "★ Saved" : "☆ Save for later";
+        saveButton.setAttribute("aria-pressed", String(isSaved));
+        saveButton.setAttribute(
+            "aria-label",
+            isSaved
+                ? "Remove " + lecture.title + " from saved lessons"
+                : "Save " + lecture.title + " for later"
+        );
+        saveButton.addEventListener("click", () => toggleSavedLecture(lecture.id));
 
-        card.append(category, meta, title, summary, button);
+        actions.className = "lecture-card-actions";
+        actions.append(button, saveButton);
+        card.append(category, meta, title, summary, actions);
         grid.appendChild(card);
     });
 }
@@ -891,7 +939,6 @@ function renderPlaylists() {
         const creator = document.createElement("p");
         const description = document.createElement("p");
         const actions = document.createElement("div");
-        const playButton = document.createElement("button");
         const youtubeLink = document.createElement("a");
 
         card.className = "playlist-card";
@@ -905,17 +952,19 @@ function renderPlaylists() {
         description.className = "playlist-description";
         description.textContent = playlist.description;
         actions.className = "playlist-actions";
-        playButton.type = "button";
-        playButton.textContent = "Play in EduSmart";
-        playButton.addEventListener("click", () => openPlaylist(playlist.id));
         youtubeLink.href =
             "https://www.youtube.com/playlist?list=" +
             encodeURIComponent(playlist.playlistId);
         youtubeLink.target = "_blank";
         youtubeLink.rel = "noopener noreferrer";
-        youtubeLink.textContent = "Open on YouTube";
+        youtubeLink.className = "playlist-view-link";
+        youtubeLink.textContent = playlist.count
+            ? "View all " + playlist.count + " videos on YouTube"
+            : playlist.channelFeed
+                ? "View latest videos on YouTube"
+                : "View playlist on YouTube";
 
-        actions.append(playButton, youtubeLink);
+        actions.appendChild(youtubeLink);
         card.append(category, title, creator, description, actions);
         grid.appendChild(card);
     });
@@ -990,40 +1039,6 @@ function addCustomPlaylist(event) {
     document.getElementById("playlistAddForm").reset();
     status.textContent = "Playlist added. It is saved in this browser on this device.";
     renderPlaylists();
-}
-
-function openPlaylist(playlistId) {
-    const playlist = getAllPlaylists().find(item => item.id === playlistId);
-
-    if (!playlist) {
-        alert("That playlist could not be found.");
-        return;
-    }
-
-    document.getElementById("playlistDialogTitle").textContent = playlist.title;
-    document.getElementById("playlistDialogCreator").textContent =
-        playlist.category + " · " + playlist.creator;
-    document.getElementById("playlistDialogDescription").textContent =
-        playlist.description;
-    const video = document.getElementById("playlistVideo");
-    video.title = playlist.title + " playlist";
-    video.src =
-        "https://www.youtube-nocookie.com/embed/videoseries?list=" +
-        encodeURIComponent(playlist.playlistId) +
-        "&rel=0";
-    document.getElementById("playlistVideoLink").href =
-        "https://www.youtube.com/playlist?list=" +
-        encodeURIComponent(playlist.playlistId);
-    document.getElementById("playlistDialog").showModal();
-}
-
-function closePlaylistDialog() {
-    document.getElementById("playlistDialog").close();
-    stopPlaylistVideo();
-}
-
-function stopPlaylistVideo() {
-    document.getElementById("playlistVideo").src = "about:blank";
 }
 
 function openLecture(lectureId) {
@@ -1879,10 +1894,6 @@ function changePassword() {
 document.getElementById("lectureDialog").addEventListener(
     "close",
     stopLectureVideo
-);
-document.getElementById("playlistDialog").addEventListener(
-    "close",
-    stopPlaylistVideo
 );
 renderLectures();
 renderPlaylists();

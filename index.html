@@ -87,7 +87,7 @@
             <div>
                 <p class="eyebrow">YOUR STUDY LIBRARY</p>
                 <h2 id="lecturesHeading">Interactive mini lessons</h2>
-                <p>15 distinct lessons per topic, with study notes, takeaways, and code you can copy and try.</p>
+                <p>15 distinct lessons per topic, with study notes, takeaways, code examples, and save-for-later progress.</p>
             </div>
             <span id="lectureCount" class="lecture-count"><span class="online-dot"></span><span id="lectureCountText">45 lessons ready</span></span>
         </div>
@@ -100,6 +100,7 @@
                 <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('HTML', this)">HTML</button>
                 <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('CSS', this)">CSS</button>
                 <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('JavaScript', this)">JavaScript</button>
+                <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('Saved', this)">Saved</button>
             </div>
         </div>
 
@@ -112,7 +113,7 @@
             <div>
                 <p class="eyebrow">LEARN FROM MORE CREATORS</p>
                 <h2 id="playlistsHeading">Video playlists & study material</h2>
-                <p>Open a playlist here, or jump to YouTube. Lesson cards include their own notes and practice code.</p>
+                <p>Open a playlist to see its complete video list on YouTube. Saved lessons stay in this browser on this device.</p>
             </div>
             <span class="lecture-count"><span class="online-dot"></span> More than 30 videos in each web playlist</span>
         </div>
@@ -297,32 +298,6 @@
     <div class="lecture-dialog-actions">
         <button id="completeLectureButton" type="button" onclick="completeCurrentLecture()">Mark lecture complete</button>
         <span id="lectureCompletionMessage" aria-live="polite"></span>
-    </div>
-</dialog>
-
-<dialog id="playlistDialog" class="playlist-dialog" aria-labelledby="playlistDialogTitle">
-    <div class="lecture-dialog-top">
-        <span id="playlistDialogCreator" class="lecture-category"></span>
-        <button class="dialog-close" type="button" aria-label="Close playlist" onclick="closePlaylistDialog()">×</button>
-    </div>
-    <h2 id="playlistDialogTitle"></h2>
-    <p id="playlistDialogDescription" class="lecture-summary"></p>
-    <div class="lecture-video">
-        <div class="lecture-video-frame">
-            <iframe
-                id="playlistVideo"
-                src="about:blank"
-                title="EduSmart learning playlist"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen
-            ></iframe>
-        </div>
-        <div class="lecture-video-credit">
-            <span>Videos are hosted by YouTube creators</span>
-            <a id="playlistVideoLink" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Open playlist on YouTube</a>
-        </div>
     </div>
 </dialog>
 

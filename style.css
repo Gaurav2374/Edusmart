@@ -530,8 +530,29 @@ section {
     font-size: 14px;
 }
 
-.lecture-card button {
-    margin: 7px 0 0;
+.lecture-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    margin-top: auto;
+}
+
+.lecture-card-actions button {
+    flex: 1 1 125px;
+    margin: 0;
+}
+
+.lecture-card-actions .lecture-save-button {
+    border: 1px solid #bfdbfe;
+    background: white;
+    color: #1d4ed8;
+}
+
+.lecture-card-actions .lecture-save-button[aria-pressed="true"] {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #166534;
 }
 
 .lecture-category {
@@ -657,14 +678,21 @@ section {
     gap: 12px;
 }
 
-.playlist-actions button {
-    margin: 0;
-}
-
-.playlist-actions a {
-    color: #1d4ed8;
+.playlist-view-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: white;
     font-size: 13px;
     font-weight: 700;
+    text-decoration: none;
+}
+
+.playlist-view-link:hover {
+    background: #1e40af;
 }
 
 .visually-hidden {
@@ -679,8 +707,7 @@ section {
     border: 0;
 }
 
-.lecture-dialog,
-.playlist-dialog {
+.lecture-dialog {
     width: min(680px, calc(100vw - 28px));
     max-height: min(88vh, 850px);
     margin: auto;
@@ -693,8 +720,7 @@ section {
     box-shadow: 0 30px 90px rgba(15, 23, 42, 0.35);
 }
 
-.lecture-dialog::backdrop,
-.playlist-dialog::backdrop {
+.lecture-dialog::backdrop {
     background: rgba(15, 23, 42, 0.7);
     backdrop-filter: blur(5px);
 }
@@ -933,10 +959,20 @@ footer {
 .dark-mode .lecture-card,
 .dark-mode .lecture-dialog,
 .dark-mode .playlist-card,
-.dark-mode .playlist-add-form,
-.dark-mode .playlist-dialog {
+.dark-mode .playlist-add-form {
     background: #1e293b;
     color: #f9fafb;
+}
+
+.dark-mode .lecture-card-actions .lecture-save-button {
+    background: #0f172a;
+    color: #bfdbfe;
+}
+
+.dark-mode .lecture-card-actions .lecture-save-button[aria-pressed="true"] {
+    border-color: #166534;
+    background: #14532d;
+    color: #dcfce7;
 }
 
 .dark-mode h1,
