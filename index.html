@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EduSmart - Learning Portal</title>
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=5">
     
 </head>
 <body>
@@ -17,6 +17,7 @@
             <a href="#home">Home</a>
             <a href="#courses">Courses</a>
             <a href="#lectures">Lectures</a>
+            <a href="#notes">Notes</a>
             <a href="#playlists">Playlists</a>
             <a href="#about">About</a>
         </nav>
@@ -82,30 +83,84 @@
         </div>
     </section>
 
-    <section class="lecture-library" id="lectures" aria-labelledby="lecturesHeading">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">YOUR STUDY LIBRARY</p>
+    <section class="lecture-library" aria-labelledby="lecturesHeading">
+        <details id="lectures" class="library-drawer">
+            <summary class="library-drawer-summary">
+                <span class="library-folder-icon" aria-hidden="true">📁</span>
                 <h2 id="lecturesHeading">Interactive mini lessons</h2>
-                <p>15 distinct lessons per topic, with study notes, takeaways, code examples, and save-for-later progress.</p>
+                <span class="library-drawer-count">45 lessons · 3 topics</span>
+                <span class="library-drawer-action">Explore <span class="drawer-chevron" aria-hidden="true">⌄</span></span>
+            </summary>
+            <div class="library-drawer-content">
+                <p class="library-intro">15 lessons per topic, with notes, code examples, and progress tracking.</p>
+                <span id="lectureCount" class="lecture-count"><span class="online-dot"></span><span id="lectureCountText">45 lessons ready</span></span>
+                <div class="lecture-controls">
+                    <label class="visually-hidden" for="lectureSearch">Search lectures</label>
+                    <input id="lectureSearch" type="search" placeholder="Search a topic..." oninput="filterLectures()">
+                    <div class="lecture-filters" role="group" aria-label="Filter lectures by topic">
+                        <button class="lecture-filter is-active" type="button" aria-pressed="true" onclick="filterLecturesByCourse('All', this)">All</button>
+                        <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('HTML', this)">HTML</button>
+                        <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('CSS', this)">CSS</button>
+                        <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('JavaScript', this)">JavaScript</button>
+                        <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('Saved', this)">Saved</button>
+                    </div>
+                </div>
+                <div id="lectureGrid" class="lecture-grid"></div>
+                <p id="lectureEmptyState" class="lecture-empty-state" hidden>No lectures match that search. Try another topic.</p>
             </div>
-            <span id="lectureCount" class="lecture-count"><span class="online-dot"></span><span id="lectureCountText">45 lessons ready</span></span>
-        </div>
+        </details>
+    </section>
 
-        <div class="lecture-controls">
-            <label class="visually-hidden" for="lectureSearch">Search lectures</label>
-            <input id="lectureSearch" type="search" placeholder="Search a topic..." oninput="filterLectures()">
-            <div class="lecture-filters" role="group" aria-label="Filter lectures by topic">
-                <button class="lecture-filter is-active" type="button" aria-pressed="true" onclick="filterLecturesByCourse('All', this)">All</button>
-                <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('HTML', this)">HTML</button>
-                <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('CSS', this)">CSS</button>
-                <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('JavaScript', this)">JavaScript</button>
-                <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('Saved', this)">Saved</button>
+    <section class="notes-library" aria-labelledby="notesHeading">
+        <details id="notes" class="library-drawer">
+            <summary class="library-drawer-summary">
+                <span class="library-folder-icon notes-folder-icon" aria-hidden="true">📝</span>
+                <h2 id="notesHeading">Web development notes</h2>
+                <span class="library-drawer-count">45 notes · 3 topics</span>
+                <span class="library-drawer-action">Explore <span class="drawer-chevron" aria-hidden="true">⌄</span></span>
+            </summary>
+            <div class="library-drawer-content">
+                <p class="library-intro">Browse lesson notes, save useful topics, or write your own revision notes.</p>
+                <span id="notesCount" class="lecture-count" aria-live="polite">45 study notes</span>
+                <div class="notes-controls">
+                    <label class="visually-hidden" for="notesSearch">Search study notes</label>
+                    <input id="notesSearch" type="search" placeholder="Search notes, concepts, or code..." oninput="renderStudyNotes()">
+                    <div class="note-filters" role="group" aria-label="Filter notes">
+                        <button class="note-filter is-active" type="button" aria-pressed="true" onclick="filterStudyNotes('All', this)">All notes</button>
+                        <button class="note-filter" type="button" aria-pressed="false" onclick="filterStudyNotes('HTML', this)">HTML</button>
+                        <button class="note-filter" type="button" aria-pressed="false" onclick="filterStudyNotes('CSS', this)">CSS</button>
+                        <button class="note-filter" type="button" aria-pressed="false" onclick="filterStudyNotes('JavaScript', this)">JavaScript</button>
+                        <button class="note-filter" type="button" aria-pressed="false" onclick="filterStudyNotes('Saved', this)">Saved</button>
+                        <button class="note-filter" type="button" aria-pressed="false" onclick="filterStudyNotes('My Notes', this)">My notes</button>
+                    </div>
+                </div>
+                <div id="studyNotesGrid" class="study-notes-grid"></div>
+                <p id="notesEmptyState" class="lecture-empty-state" hidden>No notes found. Try a different search or add your own note below.</p>
+
+                <form id="personalNoteForm" class="personal-note-form" onsubmit="addPersonalNote(event)">
+                    <div>
+                        <p class="eyebrow">MAKE IT YOURS</p>
+                        <h3>Add a personal study note</h3>
+                        <p>Your notes are saved in this browser on this device.</p>
+                    </div>
+                    <div class="personal-note-fields">
+                        <label for="personalNoteTitle">Note title</label>
+                        <input id="personalNoteTitle" type="text" maxlength="100" placeholder="e.g. CSS Grid revision" required>
+                        <label for="personalNoteCourse">Topic</label>
+                        <select id="personalNoteCourse">
+                            <option>HTML</option>
+                            <option>CSS</option>
+                            <option>JavaScript</option>
+                            <option>General</option>
+                        </select>
+                        <label for="personalNoteContent">Your notes</label>
+                        <textarea id="personalNoteContent" maxlength="5000" rows="5" placeholder="Write key ideas, examples, or questions to revise..." required></textarea>
+                        <button type="submit">Save my note</button>
+                    </div>
+                    <p id="personalNoteStatus" class="inline-status" aria-live="polite"></p>
+                </form>
             </div>
-        </div>
-
-        <div id="lectureGrid" class="lecture-grid"></div>
-        <p id="lectureEmptyState" class="lecture-empty-state" hidden>No lectures match that search. Try another topic.</p>
+        </details>
     </section>
 
     <section class="playlist-library" id="playlists" aria-labelledby="playlistsHeading">
@@ -323,12 +378,56 @@
     <button onclick="backToDashboard()">Back to Dashboard</button>
 </section>
 
-<section id="profileSection" style="display:none; padding:40px; text-align:center;">
-    <h2>My Profile</h2>
-    <p><b>Name:</b> <span id="profileName"></span></p>
-    <p><b>Email:</b> <span id="profileEmail"></span></p>
-    <button onclick="editProfile()">Edit Profile</button>
-    <button onclick="backToDashboard()">Back to Dashboard</button>
+<section id="profileSection" class="profile-section" style="display:none;">
+    <div class="profile-heading">
+        <p class="eyebrow">YOUR LEARNING SPACE</p>
+        <h2>My Profile</h2>
+        <p>Your learning journey, all in one place.</p>
+    </div>
+    <article class="profile-card">
+        <div class="profile-cover"></div>
+        <div class="profile-main">
+            <div id="profileAvatar" class="profile-avatar" aria-hidden="true">🌟</div>
+            <div class="profile-identity">
+                <span class="profile-badge">EduSmart learner</span>
+                <h3 id="profileName"></h3>
+                <p id="profileEmail"></p>
+                <p id="profileBio" class="profile-bio"></p>
+            </div>
+            <button type="button" class="profile-edit-trigger" onclick="editProfile()">Edit profile</button>
+        </div>
+        <div class="profile-stats" aria-label="Learning statistics">
+            <div><strong id="profileCompletedCount">0</strong><span>Lessons completed</span></div>
+            <div><strong id="profileSavedCount">0</strong><span>Saved lessons</span></div>
+            <div><strong id="profileNotesCount">0</strong><span>My study notes</span></div>
+            <div><strong id="profileCoursesCount">0</strong><span>Courses started</span></div>
+        </div>
+    </article>
+    <form id="profileEditForm" class="profile-edit-form" onsubmit="saveProfile(event)" hidden>
+        <h3>Update your profile</h3>
+        <label for="profileNameInput">Name</label>
+        <input id="profileNameInput" type="text" maxlength="60" required>
+        <label for="profileEmailInput">Email</label>
+        <input id="profileEmailInput" type="email" required>
+        <label for="profileAvatarInput">Choose an avatar</label>
+        <select id="profileAvatarInput">
+            <option value="🌟">🌟 Star</option>
+            <option value="🚀">🚀 Rocket</option>
+            <option value="🦋">🦋 Butterfly</option>
+            <option value="🐼">🐼 Panda</option>
+            <option value="🎨">🎨 Creator</option>
+            <option value="⚡">⚡ Energy</option>
+        </select>
+        <label for="profileBioInput">A little about you</label>
+        <textarea id="profileBioInput" maxlength="160" rows="3" placeholder="What are you learning?"></textarea>
+        <div class="profile-edit-actions">
+            <button type="submit">Save profile</button>
+            <button type="button" class="profile-cancel-button" onclick="toggleProfileEditor(false)">Cancel</button>
+        </div>
+        <p id="profileEditStatus" class="inline-status" aria-live="polite"></p>
+    </form>
+    <p id="profileUpdateMessage" class="inline-status" aria-live="polite"></p>
+    <button type="button" onclick="backToDashboard()">Back to Dashboard</button>
 </section>
 
 <section id="courseSearchSection" style="padding:40px; text-align:center;">
@@ -495,8 +594,9 @@
 
     <footer id="about">
         <p>© 2026 EduSmart. All Rights Reserved.</p>
+        <p>Created by Gaurav Shankpal</p>
     </footer>
 
-    <script src="script.js?v=3"></script>
+    <script src="script.js?v=5"></script>
 </body>
 </html>

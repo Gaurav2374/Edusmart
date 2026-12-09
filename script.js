@@ -658,6 +658,213 @@ function getAllPlaylists() {
 
 let activeLectureFilter = "All";
 let activeLectureId = null;
+let activeStudyNoteFilter = "All";
+
+function getPersonalStudyNotes() {
+    const savedNotes = JSON.parse(
+        localStorage.getItem("eduSmartPersonalNotes") || "[]"
+    );
+
+    if (!Array.isArray(savedNotes)) {
+        throw new Error("Saved personal study notes are invalid.");
+    }
+
+    return savedNotes;
+}
+
+function getSavedStudyNoteIds() {
+    const savedIds = JSON.parse(
+        localStorage.getItem("eduSmartSavedStudyNotes") || "[]"
+    );
+
+    if (!Array.isArray(savedIds)) {
+        throw new Error("Saved study note selections are invalid.");
+    }
+
+    return savedIds;
+}
+
+function renderStudyNotes() {
+    const grid = document.getElementById("studyNotesGrid");
+    if (!grid) {
+        return;
+    }
+
+    const searchTerm = document.getElementById("notesSearch").value.trim().toLowerCase();
+    const personalNotes = getPersonalStudyNotes();
+    const savedNoteIds = getSavedStudyNoteIds();
+    const notes = [
+        ...lectureCatalog.map(lecture => ({
+            ...lecture,
+            noteType: "lesson"
+        })),
+        ...personalNotes.map(note => ({
+            ...note,
+            noteType: "personal",
+            summary: note.content,
+            takeaways: [],
+            example: ""
+        }))
+    ];
+    const matchingNotes = notes.filter(note => {
+        const matchesFilter = activeStudyNoteFilter === "All" ||
+            (activeStudyNoteFilter === "Saved"
+                ? note.noteType === "lesson" && savedNoteIds.includes(note.id)
+                : activeStudyNoteFilter === "My Notes"
+                    ? note.noteType === "personal"
+                    : note.course === activeStudyNoteFilter);
+        const searchableText = [
+            note.course,
+            note.title,
+            note.summary,
+            ...(note.takeaways || []),
+            note.example
+        ].join(" ").toLowerCase();
+
+        return matchesFilter && searchableText.includes(searchTerm);
+    });
+
+    document.getElementById("notesCount").textContent =
+        matchingNotes.length + " of " + notes.length + " study notes";
+    grid.textContent = "";
+    document.getElementById("notesEmptyState").hidden = matchingNotes.length > 0;
+
+    matchingNotes.forEach(note => {
+        const card = document.createElement("article");
+        const badge = document.createElement("span");
+        const title = document.createElement("h3");
+        const summary = document.createElement("p");
+        const actions = document.createElement("div");
+
+        card.className = "study-note-card";
+        badge.className = "lecture-category";
+        badge.textContent = note.noteType === "personal"
+            ? note.course + " · My note"
+            : note.course;
+        title.textContent = note.title;
+        summary.className = "study-note-summary";
+        summary.textContent = note.summary;
+        card.append(badge, title, summary);
+
+        if (note.takeaways.length > 0) {
+            const listHeading = document.createElement("h4");
+            const list = document.createElement("ul");
+            listHeading.textContent = "Key points";
+            list.className = "study-note-points";
+            note.takeaways.forEach(point => {
+                const item = document.createElement("li");
+                item.textContent = point;
+                list.appendChild(item);
+            });
+            card.append(listHeading, list);
+        }
+
+        if (note.example) {
+            const code = document.createElement("pre");
+            code.className = "study-note-code";
+            code.textContent = note.example;
+            card.appendChild(code);
+        }
+
+        actions.className = "study-note-actions";
+        if (note.noteType === "personal") {
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "study-note-delete";
+            deleteButton.textContent = "Delete note";
+            deleteButton.addEventListener("click", () => deletePersonalNote(note.id));
+            actions.appendChild(deleteButton);
+        } else {
+            const saveButton = document.createElement("button");
+            const isSaved = savedNoteIds.includes(note.id);
+            const openButton = document.createElement("button");
+            saveButton.type = "button";
+            saveButton.className = "study-note-save";
+            saveButton.textContent = isSaved ? "★ Saved note" : "☆ Save note";
+            saveButton.setAttribute("aria-pressed", String(isSaved));
+            saveButton.addEventListener("click", () => toggleSavedStudyNote(note.id));
+            openButton.type = "button";
+            openButton.textContent = "Open lesson";
+            openButton.addEventListener("click", () => openLecture(note.id));
+            actions.append(saveButton, openButton);
+        }
+
+        card.appendChild(actions);
+        grid.appendChild(card);
+    });
+}
+
+function filterStudyNotes(filter, selectedButton) {
+    activeStudyNoteFilter = filter;
+    document.querySelectorAll(".note-filter").forEach(button => {
+        const isActive = button === selectedButton;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+    });
+    renderStudyNotes();
+}
+
+function toggleSavedStudyNote(noteId) {
+    const savedIds = getSavedStudyNoteIds();
+    const savedIndex = savedIds.indexOf(noteId);
+    if (savedIndex >= 0) {
+        savedIds.splice(savedIndex, 1);
+    } else {
+        savedIds.push(noteId);
+    }
+    localStorage.setItem("eduSmartSavedStudyNotes", JSON.stringify(savedIds));
+    renderStudyNotes();
+}
+
+function addPersonalNote(event) {
+    event.preventDefault();
+    const title = document.getElementById("personalNoteTitle").value.trim();
+    const content = document.getElementById("personalNoteContent").value.trim();
+    const course = document.getElementById("personalNoteCourse").value;
+    const status = document.getElementById("personalNoteStatus");
+
+    if (!title || !content) {
+        status.textContent = "Add a title and some note content before saving.";
+        return;
+    }
+
+    const notes = getPersonalStudyNotes();
+    notes.unshift({
+        id: "personal-note-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+        title,
+        content,
+        course,
+        createdAt: new Date().toISOString()
+    });
+
+    try {
+        localStorage.setItem("eduSmartPersonalNotes", JSON.stringify(notes));
+    } catch (error) {
+        console.error("Could not save the personal study note.", error);
+        status.textContent = "Could not save this note. Browser storage may be full.";
+        return;
+    }
+
+    document.getElementById("personalNoteForm").reset();
+    status.textContent = "Note saved on this browser and device.";
+    activeStudyNoteFilter = "My Notes";
+    document.querySelectorAll(".note-filter").forEach(button => {
+        const isActive = button.textContent.trim() === "My notes";
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+    });
+    renderStudyNotes();
+}
+
+function deletePersonalNote(noteId) {
+    if (!window.confirm("Delete this personal study note?")) {
+        return;
+    }
+
+    const notes = getPersonalStudyNotes().filter(note => note.id !== noteId);
+    localStorage.setItem("eduSmartPersonalNotes", JSON.stringify(notes));
+    renderStudyNotes();
+}
 
 function getCompletedLectureIds() {
     return JSON.parse(
@@ -1179,7 +1386,6 @@ function loginStudent(event) {
 
     error.innerText = "";
     localStorage.setItem("studentName", name);
-
     document.getElementById("welcomeStudent").innerText =
         "Welcome " + name + "!";
 
@@ -1456,14 +1662,21 @@ function openCourse(index) {
 }
 
 function showLecture() {
-    document.getElementById("lectures").scrollIntoView({
+    const lectureDrawer = document.getElementById("lectures");
+    lectureDrawer.open = true;
+    lectureDrawer.scrollIntoView({
         behavior: "smooth",
         block: "start"
     });
 }
 
 function showNotes() {
-    showLecture();
+    const notesDrawer = document.getElementById("notes");
+    notesDrawer.open = true;
+    notesDrawer.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
 
 function escapeHtml(value) {
@@ -1498,23 +1711,66 @@ function toggleDarkMode() {
 function showProfile() {
     document.getElementById("dashboard").style.display = "none";
     document.getElementById("profileSection").style.display = "block";
+    toggleProfileEditor(false);
 
-    document.getElementById("profileName").innerText =
+    document.getElementById("profileName").textContent =
         localStorage.getItem("studentName") || "Student";
-
-    document.getElementById("profileEmail").innerText =
+    document.getElementById("profileEmail").textContent =
         localStorage.getItem("studentEmail") || "Not Added";
+    document.getElementById("profileBio").textContent =
+        localStorage.getItem("eduSmartProfileBio") || "Add a little introduction about your learning goals.";
+    document.getElementById("profileAvatar").textContent =
+        localStorage.getItem("eduSmartProfileAvatar") || "🌟";
+    document.getElementById("profileCompletedCount").textContent =
+        String(getCompletedLectureIds().length);
+    document.getElementById("profileSavedCount").textContent =
+        String(getSavedLectureIds().length);
+    document.getElementById("profileNotesCount").textContent =
+        String(getPersonalStudyNotes().length);
+    document.getElementById("profileCoursesCount").textContent =
+        String(JSON.parse(localStorage.getItem("eduSmartEnrolledCourses") || "[]").length);
 }
 
 function editProfile() {
-    let name = prompt("Enter your name:");
-    let email = prompt("Enter your email:");
+    document.getElementById("profileNameInput").value =
+        localStorage.getItem("studentName") || "";
+    document.getElementById("profileEmailInput").value =
+        localStorage.getItem("studentEmail") || "";
+    document.getElementById("profileAvatarInput").value =
+        localStorage.getItem("eduSmartProfileAvatar") || "🌟";
+    document.getElementById("profileBioInput").value =
+        localStorage.getItem("eduSmartProfileBio") || "";
+    document.getElementById("profileEditStatus").textContent = "";
+    toggleProfileEditor(true);
+}
 
-    if (name && email) {
-        localStorage.setItem("studentName", name);
-        localStorage.setItem("studentEmail", email);
-        showProfile();
+function toggleProfileEditor(isVisible) {
+    const form = document.getElementById("profileEditForm");
+    if (form) {
+        form.hidden = !isVisible;
     }
+}
+
+function saveProfile(event) {
+    event.preventDefault();
+    const name = document.getElementById("profileNameInput").value.trim();
+    const email = document.getElementById("profileEmailInput").value.trim();
+    const avatar = document.getElementById("profileAvatarInput").value;
+    const bio = document.getElementById("profileBioInput").value.trim();
+    const status = document.getElementById("profileEditStatus");
+
+    if (!name || !email) {
+        status.textContent = "Please enter your name and a valid email address.";
+        return;
+    }
+
+    localStorage.setItem("studentName", name);
+    localStorage.setItem("studentEmail", email);
+    localStorage.setItem("eduSmartProfileAvatar", avatar);
+    localStorage.setItem("eduSmartProfileBio", bio);
+    document.getElementById("welcomeStudent").textContent = "Welcome " + name + "!";
+    showProfile();
+    document.getElementById("profileUpdateMessage").textContent = "Profile updated successfully.";
 }
 function searchCourses() {
     let searchValue = document
@@ -1896,4 +2152,5 @@ document.getElementById("lectureDialog").addEventListener(
     stopLectureVideo
 );
 renderLectures();
+renderStudyNotes();
 renderPlaylists();
