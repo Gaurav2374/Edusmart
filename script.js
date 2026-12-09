@@ -3,6 +3,9 @@ const lectureCatalog = [
     {
         id: "html-first-page",
         course: "HTML",
+        videoId: "HcOc7P5BMi4",
+        videoTitle: "HTML Tutorial for Beginners | Complete HTML with Notes & Code",
+        videoUrl: "https://www.youtube.com/watch?v=HcOc7P5BMi4",
         title: "Build your first HTML page",
         duration: "6 min",
         level: "Beginner",
@@ -27,6 +30,9 @@ const lectureCatalog = [
     {
         id: "html-semantic-forms",
         course: "HTML",
+        videoId: "HcOc7P5BMi4",
+        videoTitle: "HTML Tutorial for Beginners | Complete HTML with Notes & Code",
+        videoUrl: "https://www.youtube.com/watch?v=HcOc7P5BMi4",
         title: "Semantic structure and accessible forms",
         duration: "8 min",
         level: "Beginner",
@@ -48,6 +54,9 @@ const lectureCatalog = [
     {
         id: "css-box-model",
         course: "CSS",
+        videoId: "ESnrn1kAD4E",
+        videoTitle: "CSS Tutorial for Beginners | Complete CSS with Project, Notes & Code",
+        videoUrl: "https://www.youtube.com/watch?v=ESnrn1kAD4E",
         title: "Selectors and the box model",
         duration: "7 min",
         level: "Beginner",
@@ -68,6 +77,9 @@ const lectureCatalog = [
     {
         id: "css-flexbox",
         course: "CSS",
+        videoId: "ESnrn1kAD4E",
+        videoTitle: "CSS Tutorial for Beginners | Complete CSS with Project, Notes & Code",
+        videoUrl: "https://www.youtube.com/watch?v=ESnrn1kAD4E",
         title: "Create a responsive layout with Flexbox",
         duration: "8 min",
         level: "Beginner",
@@ -90,6 +102,9 @@ const lectureCatalog = [
     {
         id: "js-variables",
         course: "JavaScript",
+        videoId: "VlPiVmYuoqw",
+        videoTitle: "JavaScript Tutorial (2024) for Beginners to Pro",
+        videoUrl: "https://www.youtube.com/watch?v=VlPiVmYuoqw",
         title: "Variables and useful data types",
         duration: "6 min",
         level: "Beginner",
@@ -109,6 +124,9 @@ console.log(learner, lessonsComplete, isLearning);`
     {
         id: "js-dom-events",
         course: "JavaScript",
+        videoId: "VlPiVmYuoqw",
+        videoTitle: "JavaScript Tutorial (2024) for Beginners to Pro",
+        videoUrl: "https://www.youtube.com/watch?v=VlPiVmYuoqw",
         title: "Make a page respond to a click",
         duration: "8 min",
         level: "Beginner",
@@ -363,6 +381,13 @@ function openLecture(lectureId) {
     document.getElementById("lectureTitle").textContent = lecture.title;
     document.getElementById("lectureSummary").textContent = lecture.summary;
     document.getElementById("lectureCode").textContent = lecture.example;
+    const video = document.getElementById("lectureVideo");
+    video.title = lecture.videoTitle + " — Apna College";
+    video.src =
+        "https://www.youtube-nocookie.com/embed/" +
+        encodeURIComponent(lecture.videoId) +
+        "?rel=0";
+    document.getElementById("lectureVideoLink").href = lecture.videoUrl;
     document.getElementById("copyStatus").textContent = "";
 
     const takeaways = document.getElementById("lectureTakeaways");
@@ -386,6 +411,11 @@ function openLecture(lectureId) {
 
 function closeLectureDialog() {
     document.getElementById("lectureDialog").close();
+    stopLectureVideo();
+}
+
+function stopLectureVideo() {
+    document.getElementById("lectureVideo").src = "about:blank";
 }
 
 async function copyLectureExample() {
@@ -1187,4 +1217,8 @@ function changePassword() {
     message.innerText = "Password changed successfully!";
 }
 
+document.getElementById("lectureDialog").addEventListener(
+    "close",
+    stopLectureVideo
+);
 renderLectures();
