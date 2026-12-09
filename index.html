@@ -16,14 +16,37 @@
         <nav>
             <a href="#home">Home</a>
             <a href="#courses">Courses</a>
+            <a href="#lectures">Lectures</a>
             <a href="#about">About</a>
         </nav>
     </header>
 
     <section class="hero" id="home">
-        <h2>Welcome to EduSmart</h2>
-        <p>Learn Today, Build Your Future!</p>
-        <button onclick="showMessage()">Start Learning</button>
+        <div class="hero-copy">
+            <p class="eyebrow">YOUR NEXT SKILL STARTS HERE</p>
+            <h2>Learn by building.<br>Grow every day.</h2>
+            <p>Friendly, bite-sized lessons in HTML, CSS, and JavaScript. Learn a concept, try the example, and track your progress.</p>
+            <div class="hero-actions">
+                <a class="button-link primary-link" href="#lectures">Explore lectures</a>
+                <a class="button-link secondary-link" href="#courses">Browse courses</a>
+            </div>
+            <div class="hero-stats" aria-label="Learning library stats">
+                <div><strong>06</strong><span>mini lectures</span></div>
+                <div><strong>03</strong><span>learning paths</span></div>
+                <div><strong>100%</strong><span>learn at your pace</span></div>
+            </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+            <div class="code-window">
+                <div class="window-dots"><i></i><i></i><i></i><span>your-next-project.html</span></div>
+                <pre><code><span class="code-blue">&lt;section</span> class=<span class="code-yellow">"ideas"</span><span class="code-blue">&gt;</span>
+  <span class="code-blue">&lt;h1&gt;</span>Big ideas start small<span class="code-blue">&lt;/h1&gt;</span>
+  <span class="code-blue">&lt;p&gt;</span>Keep learning.<span class="code-blue">&lt;/p&gt;</span>
+<span class="code-blue">&lt;/section&gt;</span></code></pre>
+                <div class="code-window-footer"><span class="online-dot"></span> Ready to learn</div>
+            </div>
+            <div class="floating-note">✨ One lesson at a time</div>
+        </div>
     </section>
 
     <section class="courses" id="courses">
@@ -32,24 +55,55 @@
         <div class="course-container">
 
             <div class="course">
+                <span class="course-icon html-icon" aria-hidden="true">&lt;/&gt;</span>
                 <h3>HTML</h3>
                 <p>Learn Website Development.</p>
+                <span class="course-meta">2 beginner lectures · Structure</span>
                 <button onclick="enroll('HTML')">Enroll Now</button>
             </div>
 
             <div class="course">
+                <span class="course-icon css-icon" aria-hidden="true">✦</span>
                 <h3>CSS</h3>
                 <p>Learn Website Designing.</p>
+                <span class="course-meta">2 beginner lectures · Design</span>
                 <button onclick="enroll('CSS')">Enroll Now</button>
             </div>
 
             <div class="course">
+                <span class="course-icon js-icon" aria-hidden="true">JS</span>
                 <h3>JavaScript</h3>
                 <p>Learn Web Programming.</p>
+                <span class="course-meta">2 beginner lectures · Interactivity</span>
                 <button onclick="enroll('JavaScript')">Enroll Now</button>
             </div>
 
         </div>
+    </section>
+
+    <section class="lecture-library" id="lectures" aria-labelledby="lecturesHeading">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">FRESH FROM THE CLASSROOM</p>
+                <h2 id="lecturesHeading">Interactive mini lectures</h2>
+                <p>Short original lessons with examples you can read, copy, and complete.</p>
+            </div>
+            <span class="lecture-count"><span class="online-dot"></span> 6 lessons ready</span>
+        </div>
+
+        <div class="lecture-controls">
+            <label class="visually-hidden" for="lectureSearch">Search lectures</label>
+            <input id="lectureSearch" type="search" placeholder="Search a topic..." oninput="filterLectures()">
+            <div class="lecture-filters" role="group" aria-label="Filter lectures by topic">
+                <button class="lecture-filter is-active" type="button" aria-pressed="true" onclick="filterLecturesByCourse('All', this)">All</button>
+                <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('HTML', this)">HTML</button>
+                <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('CSS', this)">CSS</button>
+                <button class="lecture-filter" type="button" aria-pressed="false" onclick="filterLecturesByCourse('JavaScript', this)">JavaScript</button>
+            </div>
+        </div>
+
+        <div id="lectureGrid" class="lecture-grid"></div>
+        <p id="lectureEmptyState" class="lecture-empty-state" hidden>No lectures match that search. Try another topic.</p>
     </section>
 
 <section class="login-section" id="login">
@@ -131,15 +185,15 @@
         </div>
 
         <div class="course">
-            <h3>🎥 Video Lectures</h3>
-            <p>Open an external lecture video.</p>
-            <button onclick="showLecture()">Video Lectures</button>
+            <h3>🎥 Interactive Lectures</h3>
+            <p>Explore short lessons with examples and progress tracking.</p>
+            <button onclick="showLecture()">Browse Lectures</button>
         </div>
 
         <div class="course">
             <h3>📖 Study Notes</h3>
-            <p>Open an external PDF or notes page.</p>
-            <button onclick="showNotes()">Study Notes</button>
+            <p>Review key ideas and copy code examples from each lesson.</p>
+            <button onclick="showNotes()">Open Lecture Notes</button>
         </div>
 
     </div>
@@ -177,6 +231,31 @@
     <button onclick="logoutStudent()">Logout</button>
 
 </section>
+
+<dialog id="lectureDialog" class="lecture-dialog" aria-labelledby="lectureTitle">
+    <div class="lecture-dialog-top">
+        <span id="lectureCategory" class="lecture-category"></span>
+        <button class="dialog-close" type="button" aria-label="Close lecture" onclick="closeLectureDialog()">×</button>
+    </div>
+    <h2 id="lectureTitle"></h2>
+    <p id="lectureSummary" class="lecture-summary"></p>
+    <div class="lecture-takeaways">
+        <h3>What you'll learn</h3>
+        <ul id="lectureTakeaways"></ul>
+    </div>
+    <div class="lecture-example">
+        <div class="example-heading">
+            <strong>Try this example</strong>
+            <button type="button" class="copy-code-button" onclick="copyLectureExample()">Copy code</button>
+        </div>
+        <pre><code id="lectureCode"></code></pre>
+    </div>
+    <p id="copyStatus" class="inline-status" aria-live="polite"></p>
+    <div class="lecture-dialog-actions">
+        <button id="completeLectureButton" type="button" onclick="completeCurrentLecture()">Mark lecture complete</button>
+        <span id="lectureCompletionMessage" aria-live="polite"></span>
+    </div>
+</dialog>
 
 <section id="certificateSection" style="display:none; padding:40px; text-align:center;">
     <div id="certificate">

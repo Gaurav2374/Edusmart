@@ -1,6 +1,148 @@
 
-function showMessage() {
-    alert("Welcome to EduSmart! Start your learning journey.");
+const lectureCatalog = [
+    {
+        id: "html-first-page",
+        course: "HTML",
+        title: "Build your first HTML page",
+        duration: "6 min",
+        level: "Beginner",
+        summary: "Learn the basic structure every web page needs and add a clear heading and paragraph.",
+        takeaways: [
+            "Use a doctype and language attribute to describe your document.",
+            "Keep page information in head and visible content in body.",
+            "Choose headings in a logical order."
+        ],
+        example: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My first page</title>
+</head>
+<body>
+  <h1>Hello, web!</h1>
+  <p>I made my first page.</p>
+</body>
+</html>`
+    },
+    {
+        id: "html-semantic-forms",
+        course: "HTML",
+        title: "Semantic structure and accessible forms",
+        duration: "8 min",
+        level: "Beginner",
+        summary: "Use meaningful page landmarks and connect form labels to their inputs.",
+        takeaways: [
+            "Use header, main, nav, and footer to describe page regions.",
+            "A label with a matching for and id makes a form easier to use.",
+            "Use the input type that best matches the information."
+        ],
+        example: `<main>
+  <h1>Join the newsletter</h1>
+  <form>
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" required>
+    <button type="submit">Join</button>
+  </form>
+</main>`
+    },
+    {
+        id: "css-box-model",
+        course: "CSS",
+        title: "Selectors and the box model",
+        duration: "7 min",
+        level: "Beginner",
+        summary: "Target elements with selectors and control the space around each box.",
+        takeaways: [
+            "A class selector starts with a dot.",
+            "Content, padding, border, and margin make up the box model.",
+            "Use border-box sizing to make dimensions easier to predict."
+        ],
+        example: `.card {
+  box-sizing: border-box;
+  padding: 1.25rem;
+  border: 1px solid #cbd5e1;
+  margin: 1rem 0;
+  border-radius: 12px;
+}`
+    },
+    {
+        id: "css-flexbox",
+        course: "CSS",
+        title: "Create a responsive layout with Flexbox",
+        duration: "8 min",
+        level: "Beginner",
+        summary: "Arrange cards in a flexible row that wraps neatly on smaller screens.",
+        takeaways: [
+            "display: flex places children in a flexible layout.",
+            "gap adds space without extra margins on each card.",
+            "flex-wrap lets content move onto another row."
+        ],
+        example: `.card-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.card {
+  flex: 1 1 220px;
+}`
+    },
+    {
+        id: "js-variables",
+        course: "JavaScript",
+        title: "Variables and useful data types",
+        duration: "6 min",
+        level: "Beginner",
+        summary: "Store values with const and let, then combine text and numbers in a clear way.",
+        takeaways: [
+            "Use const when you will not reassign a variable.",
+            "Use let when the value needs to change.",
+            "Strings, numbers, and booleans are common everyday types."
+        ],
+        example: `const learner = "Alex";
+let lessonsComplete = 1;
+const isLearning = true;
+
+lessonsComplete += 1;
+console.log(learner, lessonsComplete, isLearning);`
+    },
+    {
+        id: "js-dom-events",
+        course: "JavaScript",
+        title: "Make a page respond to a click",
+        duration: "8 min",
+        level: "Beginner",
+        summary: "Listen for a button click and update the page with textContent.",
+        takeaways: [
+            "Select the element you want to update.",
+            "addEventListener connects an event to a function.",
+            "textContent safely updates visible text."
+        ],
+        example: `<button id="helloButton">Say hello</button>
+<p id="message"></p>
+
+<script>
+const button = document.querySelector("#helloButton");
+const message = document.querySelector("#message");
+
+button.addEventListener("click", () => {
+  message.textContent = "Nice work — your page is interactive!";
+});
+</script>`
+    }
+];
+
+let activeLectureFilter = "All";
+let activeLectureId = null;
+
+function getCompletedLectureIds() {
+    return JSON.parse(
+        localStorage.getItem("eduSmartCompletedLectures") || "[]"
+    );
+}
+
+function getCourseLectures(courseName) {
+    return lectureCatalog.filter(lecture => lecture.course === courseName);
 }
 
 function enroll(courseName) {
@@ -16,7 +158,7 @@ function enroll(courseName) {
     enrolledCourses.push({
         name: courseName,
         completedLessons: 0,
-        totalLessons: 5
+        totalLessons: getCourseLectures(courseName).length || 5
     });
 
     localStorage.setItem(
@@ -38,6 +180,7 @@ function renderCourseProgress() {
     const enrolledCourses = JSON.parse(
         localStorage.getItem("eduSmartEnrolledCourses") || "[]"
     );
+    const completedLectureIds = getCompletedLectureIds();
 
     container.textContent = "";
 
@@ -49,11 +192,17 @@ function renderCourseProgress() {
     }
 
     enrolledCourses.forEach(course => {
-        const totalLessons = Math.max(1, Number(course.totalLessons) || 5);
-        const completedLessons = Math.min(
-            totalLessons,
-            Math.max(0, Number(course.completedLessons) || 0)
+        const courseLectures = getCourseLectures(course.name);
+        const totalLessons = courseLectures.length || Math.max(
+            1,
+            Number(course.totalLessons) || 5
         );
+        const completedLessons = courseLectures.length
+            ? courseLectures.filter(lecture => completedLectureIds.includes(lecture.id)).length
+            : Math.min(
+                totalLessons,
+                Math.max(0, Number(course.completedLessons) || 0)
+            );
         const card = document.createElement("article");
         const title = document.createElement("h4");
         const progress = document.createElement("progress");
@@ -69,14 +218,36 @@ function renderCourseProgress() {
         progressLabel.textContent =
             completedLessons + " of " + totalLessons + " lessons complete";
         button.textContent = completedLessons === totalLessons
-            ? "Course complete"
-            : "Mark lesson complete";
+            ? "All lectures complete"
+            : courseLectures.length
+                ? "Continue learning"
+                : "Mark lesson complete";
         button.disabled = completedLessons === totalLessons;
-        button.addEventListener("click", () => markLessonComplete(course.name));
+        button.addEventListener("click", () => {
+            if (courseLectures.length) {
+                continueCourse(course.name);
+            } else {
+                markLessonComplete(course.name);
+            }
+        });
 
         card.append(title, progress, progressLabel, button);
         container.appendChild(card);
     });
+}
+
+function continueCourse(courseName) {
+    const completedLectureIds = getCompletedLectureIds();
+    const nextLecture = getCourseLectures(courseName).find(
+        lecture => !completedLectureIds.includes(lecture.id)
+    );
+
+    if (nextLecture) {
+        openLecture(nextLecture.id);
+        return;
+    }
+
+    showLecture();
 }
 
 function markLessonComplete(courseName) {
@@ -100,6 +271,184 @@ function markLessonComplete(courseName) {
         "eduSmartEnrolledCourses",
         JSON.stringify(enrolledCourses)
     );
+    renderCourseProgress();
+}
+
+function renderLectures() {
+    const grid = document.getElementById("lectureGrid");
+
+    if (!grid) {
+        return;
+    }
+
+    const searchTerm = document
+        .getElementById("lectureSearch")
+        .value.trim()
+        .toLowerCase();
+    const completedLectureIds = getCompletedLectureIds();
+    const matchingLectures = lectureCatalog.filter(lecture => {
+        const matchesCourse =
+            activeLectureFilter === "All" ||
+            lecture.course === activeLectureFilter;
+        const searchableText = [
+            lecture.course,
+            lecture.title,
+            lecture.summary,
+            ...lecture.takeaways
+        ].join(" ").toLowerCase();
+
+        return matchesCourse && searchableText.includes(searchTerm);
+    });
+
+    grid.textContent = "";
+    document.getElementById("lectureEmptyState").hidden =
+        matchingLectures.length > 0;
+
+    matchingLectures.forEach(lecture => {
+        const card = document.createElement("article");
+        const category = document.createElement("span");
+        const meta = document.createElement("div");
+        const title = document.createElement("h3");
+        const summary = document.createElement("p");
+        const button = document.createElement("button");
+        const isCompleted = completedLectureIds.includes(lecture.id);
+
+        card.className = "lecture-card";
+        if (isCompleted) {
+            card.classList.add("is-complete");
+        }
+
+        category.className = "lecture-category";
+        category.textContent = lecture.course;
+        meta.className = "lecture-meta";
+        meta.textContent = lecture.duration + " · " + lecture.level;
+        title.textContent = lecture.title;
+        summary.textContent = lecture.summary;
+        button.type = "button";
+        button.textContent = isCompleted ? "Review lecture" : "Start lecture";
+        button.addEventListener("click", () => openLecture(lecture.id));
+
+        card.append(category, meta, title, summary, button);
+        grid.appendChild(card);
+    });
+}
+
+function filterLectures() {
+    renderLectures();
+}
+
+function filterLecturesByCourse(courseName, selectedButton) {
+    activeLectureFilter = courseName;
+
+    document.querySelectorAll(".lecture-filter").forEach(button => {
+        const isActive = button === selectedButton;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+    });
+
+    renderLectures();
+}
+
+function openLecture(lectureId) {
+    const lecture = lectureCatalog.find(item => item.id === lectureId);
+
+    if (!lecture) {
+        alert("That lecture could not be found.");
+        return;
+    }
+
+    activeLectureId = lecture.id;
+    document.getElementById("lectureCategory").textContent =
+        lecture.course + " · " + lecture.duration;
+    document.getElementById("lectureTitle").textContent = lecture.title;
+    document.getElementById("lectureSummary").textContent = lecture.summary;
+    document.getElementById("lectureCode").textContent = lecture.example;
+    document.getElementById("copyStatus").textContent = "";
+
+    const takeaways = document.getElementById("lectureTakeaways");
+    takeaways.textContent = "";
+    lecture.takeaways.forEach(point => {
+        const item = document.createElement("li");
+        item.textContent = point;
+        takeaways.appendChild(item);
+    });
+
+    const isCompleted = getCompletedLectureIds().includes(lecture.id);
+    const completeButton = document.getElementById("completeLectureButton");
+    completeButton.disabled = isCompleted;
+    completeButton.textContent = isCompleted
+        ? "Lecture completed ✓"
+        : "Mark lecture complete";
+    document.getElementById("lectureCompletionMessage").textContent =
+        isCompleted ? "You've already completed this lecture." : "";
+    document.getElementById("lectureDialog").showModal();
+}
+
+function closeLectureDialog() {
+    document.getElementById("lectureDialog").close();
+}
+
+async function copyLectureExample() {
+    const lecture = lectureCatalog.find(item => item.id === activeLectureId);
+    const status = document.getElementById("copyStatus");
+
+    if (!lecture) {
+        status.textContent = "Open a lecture before copying its example.";
+        return;
+    }
+
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        status.textContent = "Copy is unavailable here. Select the example and copy it manually.";
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(lecture.example);
+        status.textContent = "Example copied to your clipboard.";
+    } catch (error) {
+        console.error("Could not copy the lecture example.", error);
+        status.textContent = "Copy failed. Select the example and copy it manually.";
+    }
+}
+
+function completeCurrentLecture() {
+    const lecture = lectureCatalog.find(item => item.id === activeLectureId);
+
+    if (!lecture) {
+        alert("Open a lecture before marking it complete.");
+        return;
+    }
+
+    const completedLectureIds = getCompletedLectureIds();
+    if (!completedLectureIds.includes(lecture.id)) {
+        completedLectureIds.push(lecture.id);
+        localStorage.setItem(
+            "eduSmartCompletedLectures",
+            JSON.stringify(completedLectureIds)
+        );
+    }
+
+    const enrolledCourses = JSON.parse(
+        localStorage.getItem("eduSmartEnrolledCourses") || "[]"
+    );
+    if (!enrolledCourses.some(course => course.name === lecture.course)) {
+        enrolledCourses.push({
+            name: lecture.course,
+            completedLessons: 0,
+            totalLessons: getCourseLectures(lecture.course).length
+        });
+        localStorage.setItem(
+            "eduSmartEnrolledCourses",
+            JSON.stringify(enrolledCourses)
+        );
+    }
+
+    const completeButton = document.getElementById("completeLectureButton");
+    completeButton.disabled = true;
+    completeButton.textContent = "Lecture completed ✓";
+    document.getElementById("lectureCompletionMessage").textContent =
+        "Nice work! Your course progress has been updated.";
+    renderLectures();
     renderCourseProgress();
 }
 
@@ -403,29 +752,14 @@ function openCourse(index) {
 }
 
 function showLecture() {
-    let videoUrl = prompt("Enter YouTube Video URL:");
-
-    if (videoUrl && isSafeExternalUrl(videoUrl)) {
-        window.open(videoUrl, "_blank");
-    }
+    document.getElementById("lectures").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
 
 function showNotes() {
-    let notesUrl = prompt("Enter Notes PDF URL:");
-
-    if (notesUrl && isSafeExternalUrl(notesUrl)) {
-        window.open(notesUrl, "_blank");
-    }
-}
-
-function isSafeExternalUrl(url) {
-    try {
-        const parsedUrl = new URL(url);
-        return parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:";
-    } catch {
-        alert("Please enter a valid HTTP or HTTPS URL.");
-        return false;
-    }
+    showLecture();
 }
 
 function escapeHtml(value) {
@@ -852,3 +1186,5 @@ function changePassword() {
 
     message.innerText = "Password changed successfully!";
 }
+
+renderLectures();
