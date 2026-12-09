@@ -4,7 +4,103 @@ function showMessage() {
 }
 
 function enroll(courseName) {
-    alert("You selected " + courseName + " Course!");
+    const enrolledCourses = JSON.parse(
+        localStorage.getItem("eduSmartEnrolledCourses") || "[]"
+    );
+
+    if (enrolledCourses.some(course => course.name === courseName)) {
+        alert(courseName + " is already in your progress tracker.");
+        return;
+    }
+
+    enrolledCourses.push({
+        name: courseName,
+        completedLessons: 0,
+        totalLessons: 5
+    });
+
+    localStorage.setItem(
+        "eduSmartEnrolledCourses",
+        JSON.stringify(enrolledCourses)
+    );
+
+    renderCourseProgress();
+    alert("Enrolled in " + courseName + "! Sign in to track your progress.");
+}
+
+function renderCourseProgress() {
+    const container = document.getElementById("courseProgressList");
+
+    if (!container) {
+        return;
+    }
+
+    const enrolledCourses = JSON.parse(
+        localStorage.getItem("eduSmartEnrolledCourses") || "[]"
+    );
+
+    container.textContent = "";
+
+    if (enrolledCourses.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent = "You haven't enrolled in a course yet.";
+        container.appendChild(emptyMessage);
+        return;
+    }
+
+    enrolledCourses.forEach(course => {
+        const totalLessons = Math.max(1, Number(course.totalLessons) || 5);
+        const completedLessons = Math.min(
+            totalLessons,
+            Math.max(0, Number(course.completedLessons) || 0)
+        );
+        const card = document.createElement("article");
+        const title = document.createElement("h4");
+        const progress = document.createElement("progress");
+        const progressLabel = document.createElement("p");
+        const button = document.createElement("button");
+
+        card.className = "course-progress-card";
+        title.textContent = course.name;
+        progress.className = "course-progress-bar";
+        progress.max = totalLessons;
+        progress.value = completedLessons;
+        progress.setAttribute("aria-label", course.name + " progress");
+        progressLabel.textContent =
+            completedLessons + " of " + totalLessons + " lessons complete";
+        button.textContent = completedLessons === totalLessons
+            ? "Course complete"
+            : "Mark lesson complete";
+        button.disabled = completedLessons === totalLessons;
+        button.addEventListener("click", () => markLessonComplete(course.name));
+
+        card.append(title, progress, progressLabel, button);
+        container.appendChild(card);
+    });
+}
+
+function markLessonComplete(courseName) {
+    const enrolledCourses = JSON.parse(
+        localStorage.getItem("eduSmartEnrolledCourses") || "[]"
+    );
+    const course = enrolledCourses.find(item => item.name === courseName);
+
+    if (!course) {
+        alert("This course is no longer in your progress tracker.");
+        renderCourseProgress();
+        return;
+    }
+
+    course.completedLessons = Math.min(
+        Number(course.totalLessons) || 5,
+        (Number(course.completedLessons) || 0) + 1
+    );
+
+    localStorage.setItem(
+        "eduSmartEnrolledCourses",
+        JSON.stringify(enrolledCourses)
+    );
+    renderCourseProgress();
 }
 
 // Student Login
@@ -37,6 +133,7 @@ function loginStudent(event) {
     document.getElementById("login").style.display = "none";
 
     document.getElementById("dashboard").style.display = "block";
+    renderCourseProgress();
 
     console.log("Student Name:", name);
     console.log("Student Email:", email);
@@ -204,6 +301,7 @@ function backToDashboard() {
     document.getElementById("registerSection").style.display = "none";
     document.getElementById("changePasswordSection").style.display = "none";
     document.getElementById("dashboard").style.display = "block";
+    renderCourseProgress();
 }
 
 function clearResults() {
